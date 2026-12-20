@@ -1,0 +1,15 @@
+{
+  "beacon_beam_tuner.screen.title": "信标光束优化（Beacon Beam Tuner）",
+  "beacon_beam_tuner.screen.hint": "点击按钮切换档位：1 原版 / 2 动态单面贴图 / 3 静态单面贴图 / 4 关闭",
+  "beacon_beam_tuner.page.name": "信标光束",
+  "beacon_beam_tuner.option.group.name": "信标光束渲染",
+  "beacon_beam_tuner.option.mode.name": "信标光束优化档位",
+  "beacon_beam_tuner.option.mode.vanilla": "档位 1：原版（不优化）",
+  "beacon_beam_tuner.option.mode.light": "档位 2：轻微优化削减（动态单面贴图）",
+  "beacon_beam_tuner.option.mode.reduced": "档位 3：大幅优化削减（静态单面贴图）",
+  "beacon_beam_tuner.option.mode.off": "档位 4：完全关闭光束",
+  "beacon_beam_tuner.option.mode.vanilla.tooltip": "档位 1（原版）：所有信标光束按原版完整渲染（实心核心层 + 辉光层，各 4 面，2048 格高）。",
+  "beacon_beam_tuner.option.mode.light.tooltip": "档位 2（轻微优化削减）：64 格内的信标改为 1 张面向相机的单面贴图光柱（每根仅 4 个顶点、1 次提交，原版为双层 8 面 32 个顶点 + 半透明辉光通道），保留原版流动动画，高度上限 256 格；64 格外的信标不渲染。",
+  "beacon_beam_tuner.option.mode.reduced.tooltip": "档位 3（大幅优化削减 · 静态单面贴图）：与档位 2 相同的单面贴图方案，但动画冻结（贴图不流动，纯静态贴图），高度上限降为 128 格；64 格外的信标不渲染。",
+  "beacon_beam_tuner.option.mode.off.tooltip": "档位 4（完全关闭光束）：完全不渲染任何信标光束（等效于关闭 Sodium Extra 的 beacon_beam），帧数收益最大。"
+}

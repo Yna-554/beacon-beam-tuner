@@ -1,0 +1,6 @@
+// Root project: only aggregates the per-version Loom subprojects under versions/.
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds the mod jar for every supported Minecraft version.'
+    dependsOn subprojects.collect { "${it.path}:build" }
+}

@@ -1,0 +1,50 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.3'
+}
+
+ext {
+    mc_version = '26.2'
+    loader_version = '0.19.5'
+    sodium_version = 'mc26.2-0.9.1-fabric'
+    java_release = 25
+}
+
+version = "${rootProject.property('mod_version')}+mc${mc_version}"
+group = 'com.fhdh1.beaconbeam'
+
+base {
+    archivesName = 'beacon-beam-tuner'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc_version}"
+    // 26.2 is unobfuscated (new Loom plugin), so plain Gradle configurations are used instead of modImplementation.
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    // Sodium is optional at compile time only: the Sodium config entrypoint is loaded by Sodium itself.
+    compileOnly "maven.modrinth:sodium:${sodium_version}"
+}
+
+sourceSets.main {
+    java.srcDir rootProject.file('common/src/main/java')
+    resources.srcDir rootProject.file('common/src/main/resources')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_release as int
+}
+
+processResources {
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}

@@ -1,7 +1,33 @@
 # Changelog
 
 All notable changes to Beacon Beam Tuner are documented in this file.
-Version numbers follow `version.txt` / `fabric.mod.json`.
+Version numbers follow `gradle.properties` (`mod_version`) / `fabric.mod.json`.
+
+## [2.0.0] - 2026-12-20
+
+### Added
+- **Multi-version support**: one repository now builds five Minecraft versions from shared code:
+  - `26.2` (`beacon-beam-tuner-2.0.0+mc26.2.jar`) — Loom `net.fabricmc.fabric-loom` 1.19.3, Java 25, Sodium config page.
+  - `1.21.11` (`...+mc1.21.11.jar`) — Loom `fabric-loom-remap` + official Mojang mappings, Java 21, Sodium config page.
+  - `1.20.1` (`...+mc1.20.1.jar`) — official Mojang mappings, Java 17, Mod Menu config screen.
+  - `1.18.2` (`...+mc1.18.2.jar`) — official Mojang mappings, Java 17, Mod Menu config screen.
+  - `1.16.5` (`...+mc1.16.5.jar`) — official Mojang mappings, Java 8 bytecode, Mod Menu config screen.
+- `common/` module with version-independent `BeaconBeamMode`, `BeaconBeamPolicy`, `BeaconBeamConfig`, `BeaconBeamTunerClient`, language files and icon.
+- `versions/v1_16_5`, `versions/v1_18_2`, `versions/v1_20_1`: `BeaconRendererMixin` hooks `BeaconRenderer.render(BeaconBlockEntity, float, PoseStack, MultiBufferSource, int, int)` at HEAD; `BeaconBeamBillboard` draws the 4-vertex camera-facing beam using each version's vanilla matrix/math API (`com.mojang.math` on 1.16.5/1.18.2, JOML + `Axis` on 1.20.1).
+- Mod Menu integration (`ModMenuIntegration` + `BeaconBeamConfigScreen`) for old versions where Sodium has no configuration API: one cycle button for the 4 tiers, persisted to the same `config/beacon_beam_tuner.json`. Mod Menu is optional.
+- Gradle multi-project build (`settings.gradle`, root `build.gradle` with `buildAll`, Gradle 9.8.2 wrapper).
+
+### Changed
+- `BeaconBeamPolicy.decide(...)` now takes plain coordinates (beacon X/Z centre and camera X/Z) instead of 26.2 render-state classes, so it is shared by every version. Decision is a Java 8 compatible nested class instead of a `record`.
+- `BeaconBeamConfig` no longer references Sodium's `StorageEventHandler`; Sodium/Mod Menu bindings call `BeaconBeamConfig::save` itself.
+- Logging uses Log4j2 (`LogManager.getLogger`) instead of SLF4J; JSON config parsing uses `Gson#fromJson(Reader, JsonObject.class)` — both work across 1.16.5 → 26.2.
+- `fabric.mod.json` no longer declares a `fabric-api` dependency (the mod never used Fabric API classes).
+- Removed the old offline `build.ps1`, `version.txt` and `test/GeometryTest.java`; version is now defined in `gradle.properties` and builds go through Loom.
+
+### Verified
+- `./gradlew --no-daemon --continue build` succeeds for all five subprojects.
+- Bytecode check of the remapped 1.16.5 / 1.20.1 jars: `@Mixin` target is intermediary `net/minecraft/class_822` (BeaconRenderer) and the `@Inject` target method is intermediary `method_3541(Lnet/minecraft/class_2580;FLnet/minecraft/class_4587;Lnet/minecraft/class_4597;II)V` (BeaconRenderer.render), with all Minecraft references remapped to intermediary names (no refmap file required).
+- `fabric.mod.json` in each jar carries the expanded version (e.g. `2.0.0+mc26.2`).
 
 ## [1.2.0] - 2026-12-20
 
@@ -20,47 +46,24 @@ Version numbers follow `version.txt` / `fabric.mod.json`.
 - Updated `zh_cn` / `en_us` tier names & tooltips.
 
 ### Verified
-- Added `build/test/GeometryTest.java` (offline, real 26.2 classes): 33 assertions covering tier decisions, and the real
-  `BeaconBeamBillboard.submit` executed against proxy `SubmitNodeCollector` / `VertexConsumer`: exactly 1 submission, 4 vertices,
-  corner layout `x = +-radius`, `y = 0..height`, colour/overlay/lightmap, UV formulas, animated vs frozen offset, pose origin at the
-  block centre and local +Z matching the beacon->camera direction.
+- Added an offline geometry/decision test (33 assertions against real 26.2 classes): tier decisions, 1 submission, 4 vertices,
+  corner layout, colour/overlay/lightmap, UV formulas, animated vs frozen offset, pose origin and billboard yaw.
 
 ## [1.1.0] - 2026-12-20
 
 ### Changed
 - Rebalanced tiers to make tier 2 and tier 3 stronger:
-  - Tier 2 `light` now behaves like the previous tier 3: only beacons within 64 blocks are rendered, solid core only
-    (glow layer skipped), height clamped to 256 blocks above the base; everything beyond 64 blocks is culled.
-  - Tier 3 `reduced` is now a plain static beam: same 64-block range / 256-block height cap / solid core only as tier 2,
-    but `animationTime` is forced to `0.0f` via a second `@ModifyVariable(index = 3)` on private `submitBeaconBeam(...)`,
-    so the beam neither spins nor scrolls its texture (frozen at the vanilla 0-time pose).
-  - Tier 1 `vanilla` and tier 4 `off` are unchanged.
-- Updated `zh_cn` / `en_us` tier names & tooltips to describe the new tiers.
+  - Tier 2 `light`: only beacons within 64 blocks, solid core only (glow layer skipped), height clamped to 256 blocks; beyond 64 blocks culled.
+  - Tier 3 `reduced`: plain static beam (same 64-block range / height cap / solid core only), `animationTime` forced to `0.0f`.
+  - Tier 1 `vanilla` and tier 4 `off` unchanged.
+- Updated `zh_cn` / `en_us` tier names & tooltips.
 
 ## [1.0.0] - 2026-12-20
 
 ### Added
 - Initial release for Minecraft 26.2 (Fabric, client-side, unobfuscated version line).
 - Sodium UI integration via entrypoint `sodium:config_api_user`: a "Beacon Beams" page with the enum option
-  `Beacon Beam Quality` (4 tiers), stored in `config/beacon_beam_tuner.json` as `{"mode": "vanilla" | "light" | "reduced" | "off"}`.
-- `BeaconRendererMixin` (`priority = 500`) implementing the four tiers:
-  - Tier 1 `vanilla`: untouched vanilla rendering.
-  - Tier 2 `light`: full vanilla (solid + glow) within 64 blocks; solid core only from 64 to 192 blocks; culled beyond 192 blocks.
-  - Tier 3 `reduced`: only beacons within 64 blocks, solid core only (no glow layer), beam height clamped to 256 blocks above its base.
-  - Tier 4 `off`: cancels `BeaconRenderer.submit` entirely.
-- Per-beacon plan is kept in a `ThreadLocal` for the duration of one `submit` call:
-  - `@WrapOperation` on the 2nd `SubmitNodeCollector.submitCustomGeometry` call in public `submitBeaconBeam(...)` to skip the glow layer.
-  - `@ModifyVariable(index = 5)` on private `submitBeaconBeam(...)` to clamp the segment height.
-- Startup warning in `latest.log` when Sodium Extra's `render_settings.beacon_beam` is `false` while our tier is 1-3
-  (Sodium Extra cancels `submit` at HEAD before our logic runs, which would make tiers 1-3 invisible).
-- `en_us.json` and `zh_cn.json` translations for the Sodium option page, option name, tier names and per-tier tooltips.
-- Custom 64x64 icon (`assets/beacon_beam_tuner/textures/icon.png`).
-- `build.ps1`: offline build using the local Minecraft 26.2 client jar + libraries (javac + jar, no Gradle/Loom needed on the unobfuscated 26.x line).
-- `README.md` with tier table, install/rollback steps and implementation notes.
-
-### Verified
-- Bytecode check of the built mixin class: `@Inject` HEAD (cancellable) / RETURN, `@WrapOperation` ordinal 1 on the glow-layer
-  `submitCustomGeometry` call, `@ModifyVariable` index 5 (`height`), `@Mixin` priority 500 all retained as intended.
-- `BeaconBeamPolicy` offline unit checks (27 assertions, run against the real 26.2 `BeaconRenderState` / `CameraRenderState` classes):
-  tier boundaries (64 / 192 blocks, diagonal, vertical distance ignored), OFF short-circuit, null-safety and enum id round-trip all pass.
-- Installed to `mods` and restored Sodium Extra `render_settings.beacon_beam` to `true`; in-game runtime check pending user restart.
+  `Beacon Beam Quality` (4 tiers), stored in `config/beacon_beam_tuner.json`.
+- `BeaconRendererMixin` (`priority = 500`) implementing the four tiers.
+- Startup warning when Sodium Extra's `render_settings.beacon_beam` is `false` while our tier is 1-3.
+- `en_us.json` and `zh_cn.json` translations, custom 64x64 icon, offline `build.ps1` (removed in 2.0.0) and README.

@@ -1,0 +1,51 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.3'
+}
+
+ext {
+    mc_version = '1.18.2'
+    loader_version = '0.14.23'
+    sodium_version = 'mc1.18.2-0.4.1'
+    modmenu_version = '3.2.5'
+    java_release = 17
+}
+
+version = "${rootProject.property('mod_version')}+mc${mc_version}"
+group = 'com.fhdh1.beaconbeam'
+
+base {
+    archivesName = 'beacon-beam-tuner'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modCompileOnly "maven.modrinth:sodium:${sodium_version}"
+    modCompileOnly "maven.modrinth:modmenu:${modmenu_version}"
+}
+
+sourceSets.main {
+    java.srcDir rootProject.file('common/src/main/java')
+    resources.srcDir rootProject.file('common/src/main/resources')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_release as int
+}
+
+processResources {
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "beacon_beam_tuner",
+  "version": "${version}",
+  "name": "Beacon Beam Tuner",
+  "description": "Four-tier beacon beam optimizer: vanilla, animated billboard, static billboard, off. Configure through Mod Menu or config/beacon_beam_tuner.json.",
+  "authors": [
+    "Fhdh1"
+  ],
+  "license": "MIT",
+  "icon": "assets/beacon_beam_tuner/textures/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.fhdh1.beaconbeam.BeaconBeamTunerClient"
+    ],
+    "modmenu": [
+      "com.fhdh1.beaconbeam.client.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "beacon_beam_tuner.client.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "1.16.5",
+    "fabricloader": ">=0.14.23",
+    "java": ">=8"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "sodium": "*"
+  }
+}

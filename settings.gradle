@@ -1,0 +1,16 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'beacon-beam-tuner'
+
+// Each subproject targets one Minecraft version. Shared, version-independent code lives in common/.
+include 'versions:v26_2'
+include 'versions:v1_21_11'
+include 'versions:v1_20_1'
+include 'versions:v1_18_2'
+include 'versions:v1_16_5'

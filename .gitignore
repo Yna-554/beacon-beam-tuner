@@ -1,26 +1,22 @@
-# build output (build.ps1)
-
+# build output
 build/
 out/
 classes/
 
-# gradle (when the project is migrated to Loom)
-
+# gradle / loom
 .gradle/
+run/
 
 # eclipse
-
 *.launch
 
 # idea
-
 .idea/
 *.iml
 *.ipr
 *.iws
 
 # vscode
-
 .settings/
 .vscode/
 bin/
@@ -28,16 +24,14 @@ bin/
 .project
 
 # macos
-
 *.DS_Store
 
-# fabric
-
-run/
-
 # java / profiling
-
 hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# local test clients / logs
+logs/
+versions/*/test-worlds/
