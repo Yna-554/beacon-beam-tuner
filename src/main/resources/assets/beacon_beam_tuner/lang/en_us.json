@@ -1,0 +1,13 @@
+{
+  "beacon_beam_tuner.page.name": "Beacon Beams",
+  "beacon_beam_tuner.option.group.name": "Beacon Beam Rendering",
+  "beacon_beam_tuner.option.mode.name": "Beacon Beam Quality",
+  "beacon_beam_tuner.option.mode.vanilla": "Tier 1: Vanilla",
+  "beacon_beam_tuner.option.mode.light": "Tier 2: Light (animated billboard)",
+  "beacon_beam_tuner.option.mode.reduced": "Tier 3: Heavy (static billboard)",
+  "beacon_beam_tuner.option.mode.off": "Tier 4: Off",
+  "beacon_beam_tuner.option.mode.vanilla.tooltip": "Tier 1 - Vanilla: renders every beacon beam exactly like the base game (solid core + glow layer, 4 quads each, 2048 blocks tall).",
+  "beacon_beam_tuner.option.mode.light.tooltip": "Tier 2 - Light optimization: beacons within 64 blocks become a single camera-facing textured quad (4 vertices, 1 submit, versus vanilla's 2 layers x 4 quads = 32 vertices plus the translucent glow pass) that keeps the vanilla scrolling animation, capped at 256 blocks tall. Beacons further away are not rendered.",
+  "beacon_beam_tuner.option.mode.reduced.tooltip": "Tier 3 - Heavy reduction (static billboard): same single-quad scheme as tier 2, but the texture scroll is frozen (a plain static texture) and the height cap is lowered to 128 blocks. Beacons further than 64 blocks are not rendered.",
+  "beacon_beam_tuner.option.mode.off.tooltip": "Tier 4 - Off: no beacon beam is rendered at all (same effect as turning off beacon_beam in Sodium Extra), giving the largest FPS gain."
+}
